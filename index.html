@@ -1,0 +1,2130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Explore the Universe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #08080a;
+      --surface: #101013;
+      --surface-hover: #16161b;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-active: rgba(255, 255, 255, 0.32);
+      --text: #f4f4f5;
+      --text-dim: #a1a1aa;
+      --text-muted: #63636e;
+      --gold: #e2b979;
+      --crimson: #fb7185;
+      --crimson-border: rgba(225, 29, 72, 0.45);
+      --font-serif: 'Instrument Serif', Georgia, serif;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'IBM Plex Mono', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg);
+      background-image: radial-gradient(circle at 50% 0%, rgba(225, 29, 72, 0.06) 0%, transparent 60%);
+      color: var(--text);
+      font-family: var(--font-sans);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      min-height: calc(100dvh - 40px);
+      justify-content: space-between;
+    }
+
+    /* Top Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 36px;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-dim);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      cursor: pointer;
+      padding: 6px 0;
+      transition: color 0.2s;
+    }
+
+    .nav-btn:hover {
+      color: var(--text);
+    }
+
+    .counter {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      letter-spacing: 0.08em;
+    }
+
+    .lang-btn {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      background: transparent;
+      color: var(--text-dim);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .lang-btn:hover {
+      color: var(--text);
+      border-color: var(--border-active);
+    }
+
+    /* Start Screen */
+    .start-screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+      flex: 1;
+      padding: 20px 0;
+    }
+
+    .title {
+      font-family: var(--font-serif);
+      font-size: 2.35rem;
+      letter-spacing: 0.03em;
+      font-weight: 400;
+      text-align: center;
+      line-height: 1.15;
+    }
+
+    .title span {
+      color: #e11d48;
+      font-style: italic;
+    }
+
+    .deck-options {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .deck-option {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 22px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.22s ease;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 64px;
+    }
+
+    .deck-option:hover {
+      background: var(--surface-hover);
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+
+    .deck-option.selected {
+      background: var(--surface-hover);
+      border-color: var(--border-active);
+    }
+
+    .deck-option.selected.spicy {
+      border-color: var(--crimson-border);
+    }
+
+    .deck-name {
+      font-size: 1.02rem;
+      font-weight: 500;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lock-icon {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .deck-option.spicy .deck-name {
+      margin-bottom: 3px;
+    }
+
+    .deck-option.selected.spicy .deck-name {
+      color: var(--crimson);
+    }
+
+    .deck-sub {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .radio-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 1px solid var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+      flex-shrink: 0;
+    }
+
+    .deck-option.selected .radio-dot {
+      border-color: var(--text);
+    }
+
+    .deck-option.selected .radio-dot::after {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text);
+    }
+
+    .deck-option.selected.spicy .radio-dot {
+      border-color: var(--crimson);
+    }
+
+    .deck-option.selected.spicy .radio-dot::after {
+      background: var(--crimson);
+    }
+
+    /* Action & Passcode Area */
+    .draw-start-wrap {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 108px;
+      justify-content: flex-start;
+    }
+
+    .pass-box {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .pass-box.visible {
+      display: flex;
+      animation: fadeUp 0.22s ease;
+    }
+
+    .pass-input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border-active);
+      border-radius: 12px;
+      padding: 13px 16px;
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      text-align: center;
+      letter-spacing: 0.22em;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .pass-input::placeholder {
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+
+    .pass-input:focus {
+      border-color: var(--text);
+    }
+
+    .pass-input.error {
+      border-color: var(--crimson);
+      animation: shake 0.3s ease;
+    }
+
+    .pass-error {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--crimson);
+      text-align: center;
+      min-height: 16px;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--text);
+      color: var(--bg);
+      border: none;
+      border-radius: 12px;
+      padding: 15px 20px;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .btn-primary:hover {
+      background: #e4e4e7;
+    }
+
+    .btn-primary.hidden {
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+    }
+
+    /* Game Screen */
+    .game-screen {
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      gap: 18px;
+      flex: 1;
+      padding: 16px 0;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px 22px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      box-shadow: 0 24px 48px -20px rgba(0, 0, 0, 0.8);
+    }
+
+    .card.fade-in {
+      animation: fadeUp 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Top Condition Strip (Gold for Truth, Red for Dare, no A/B) */
+    .condition-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+    }
+
+    .cond-truth {
+      color: var(--gold);
+      font-weight: 500;
+    }
+
+    .cond-dare {
+      color: var(--crimson);
+      font-weight: 500;
+    }
+
+    /* Card Content */
+    .block {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .label {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .label-truth {
+      color: var(--gold);
+    }
+
+    .label-dare {
+      color: var(--crimson);
+    }
+
+    .text {
+      font-size: 1.03rem;
+      line-height: 1.58;
+      color: var(--text);
+    }
+
+    .hairline {
+      height: 1px;
+      background: var(--border);
+      width: 100%;
+    }
+
+    /* Minimal Timer */
+    .timer-row {
+      margin-top: 6px;
+    }
+
+    .timer-pill {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      background: transparent;
+      color: var(--text-dim);
+      border: 1px solid var(--border);
+      padding: 5px 11px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .timer-pill:hover {
+      color: var(--text);
+      border-color: var(--border-active);
+    }
+
+    .timer-pill.running {
+      color: var(--crimson);
+      border-color: var(--crimson-border);
+    }
+
+    /* End State */
+    .end-box {
+      text-align: center;
+      padding: 48px 20px;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .end-title {
+      font-family: var(--font-serif);
+      font-size: 2.15rem;
+      font-weight: 400;
+      letter-spacing: 0.02em;
+    }
+
+    .end-title.spicy-end {
+      color: var(--crimson);
+      font-style: italic;
+    }
+
+    .end-sub {
+      font-size: 0.88rem;
+      color: var(--text-dim);
+    }
+
+    .spacer {
+      height: 12px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="shell">
+    <!-- Top Navigation -->
+    <div class="topbar">
+      <button class="nav-btn" id="backBtn" style="visibility: hidden;" onclick="goHome()">← Decks</button>
+      <span class="counter" id="counterDisplay"></span>
+      <button class="lang-btn" onclick="toggleLang()">EN / VI</button>
+    </div>
+
+    <!-- 1. Start Screen -->
+    <section class="start-screen" id="startView">
+      <h1 class="title" id="mainTitle">EXPLORE THE <span>UNIVERSE</span></h1>
+
+      <div class="deck-options">
+        <button class="deck-option" id="optFull" onclick="selectDeck('full')">
+          <div>
+            <span class="deck-name">
+              <span id="nameFull">Full Deck</span>
+              <span class="lock-icon" id="lockFull">🔒</span>
+            </span>
+          </div>
+          <span class="radio-dot"></span>
+        </button>
+
+        <button class="deck-option spicy" id="opt18" onclick="selectDeck('18plus')">
+          <div>
+            <span class="deck-name">
+              <span id="name18">Secret War Only</span>
+              <span class="lock-icon" id="lock18">🔒</span>
+            </span>
+            <span class="deck-sub" id="sub18">Click to explore</span>
+          </div>
+          <span class="radio-dot"></span>
+        </button>
+
+        <button class="deck-option" id="optDemo" onclick="selectDeck('demo')">
+          <div>
+            <span class="deck-name" id="nameDemo">Demo</span>
+          </div>
+          <span class="radio-dot"></span>
+        </button>
+      </div>
+
+      <div class="draw-start-wrap">
+        <div class="pass-box" id="passBox">
+          <input
+            type="password"
+            inputmode="numeric"
+            class="pass-input"
+            id="passInput"
+            placeholder="Enter password"
+            onkeydown="if(event.key==='Enter') handleStartClick()"
+          />
+          <div class="pass-error" id="passError"></div>
+        </div>
+        <button class="btn-primary hidden" id="startDrawBtn" onclick="handleStartClick()">DRAW</button>
+      </div>
+    </section>
+
+    <!-- 2. Card Screen -->
+    <section class="game-screen" id="gameView">
+      <div id="cardSlot"></div>
+      <button class="btn-primary" id="nextBtn" onclick="drawNext()">DRAW NEXT</button>
+    </section>
+
+    <div class="spacer"></div>
+  </div>
+
+  <script>
+    const PASSCODE = "22102026";
+
+    // ==========================================
+    // 1. DEMO DECK (10 FUN COUPLE CARDS)
+    // ==========================================
+    const DEMO_DECK = [
+      {
+        en: {
+          truth: "What was the weirdest or funniest thought you had when we first met?",
+          dare: "Do your best impression of your partner when they are hungry or sleepy.",
+          truthCond: "0.5 glass",
+          dareCond: "0.5 glass"
+        },
+        vi: {
+          truth: "Suy nghĩ kỳ lạ hoặc buồn cười nhất của bạn lúc hai đứa mới gặp nhau là gì?",
+          dare: "Bắt chước lại biểu cảm của đối phương lúc đang đói bụng hoặc buồn ngủ.",
+          truthCond: "1/2 ly",
+          dareCond: "1/2 ly"
+        },
+        t: 0
+      },
+      {
+        en: {
+          truth: "Which habit of your partner secretly makes you laugh every single time?",
+          dare: "Stare into each other's eyes without blinking or smiling for 20 seconds.",
+          truthCond: "0.5 glass",
+          dareCond: "0.5 glass"
+        },
+        vi: {
+          truth: "Thói quen nào của đối phương luôn khiến bạn buồn cười thầm mỗi lần nhìn thấy?",
+          dare: "Nhìn thẳng vào mắt nhau không chớp, không cười trong 20 giây.",
+          truthCond: "1/2 ly",
+          dareCond: "1/2 ly"
+        },
+        t: 20
+      },
+      {
+        en: {
+          truth: "If we won a free trip anywhere tomorrow, where are we flying and what's our first meal?",
+          dare: "Take a selfie together right now making the most dramatic movie-poster pose.",
+          truthCond: "0.5 glass",
+          dareCond: "0.5 glass"
+        },
+        vi: {
+          truth: "Nếu ngày mai trúng vé du lịch miễn phí đi bất cứ đâu, bạn sẽ chọn bay tới đâu và ăn món gì đầu tiên?",
+          dare: "Chụp ngay một tấm selfie cùng nhau với dáng pose căng đét như poster phim điện ảnh.",
+          truthCond: "1/2 ly",
+          dareCond: "1/2 ly"
+        },
+        t: 0
+      },
+      {
+        en: {
+          truth: "What is one silly white lie you told just to look cool when we started talking?",
+          dare: "Let your partner pick any song and slow-dance together for 20 seconds.",
+          truthCond: "0.5 glass",
+          dareCond: "1 glass"
+        },
+        vi: {
+          truth: "Một lời nói dối vô hại nào bạn từng bịa ra chỉ để tỏ ra ngầu hồi mới nói chuyện?",
+          dare: "Để đối phương chọn một bài hát bất kỳ và cùng nhau nhảy chậm trong 20 giây.",
+          truthCond: "1/2 ly",
+          dareCond: "1 ly"
+        },
+        t: 20
+      },
+      {
+        en: {
+          truth: "Who is more stubborn when we argue, and who usually caves first?",
+          dare: "Give your partner a 30-second shoulder and neck massage like a 5-star spa.",
+          truthCond: "0.5 glass",
+          dareCond: "0.5 glass"
+        },
+        vi: {
+          truth: "Giữa hai đứa ai là người cứng đầu hơn khi cãi nhau và ai thường là người làm hòa trước?",
+          dare: "Massage vai và cổ cho đối phương trong 30 giây chuẩn dịch vụ spa 5 sao.",
+          truthCond: "1/2 ly",
+          dareCond: "1/2 ly"
+        },
+        t: 30
+      },
+      {
+        en: {
+          truth: "What is your favorite memory of us that always puts you in a good mood?",
+          dare: "Feed your partner a sip of their drink while locking eyes.",
+          truthCond: "0.5 glass",
+          dareCond: "0.5 glass"
+        },
+        vi: {
+          truth: "Kỷ niệm chung nào của hai đứa cứ nhớ tới là làm bạn vui cả ngày?",
+          dare: "Đút cho đối phương uống một ngụm nước/rượu trong khi nhìn thẳng vào mắt nhau.",
+          truthCond: "1/2 ly",
+          dareCond: "1/2 ly"
+        },
+        t: 0
+      },
+      {
+        en: {
+          truth: "If you could swap bodies with your partner for 24 hours, what is the first thing you would do?",
+          dare: "Speak in a super dramatic romantic movie voice until the next card is drawn.",
+          truthCond: "0.5 glass",
+          dareCond: "1 glass"
+        },
+        vi: {
+          truth: "Nếu được hoán đổi cơ thể với đối phương trong 24 giờ, việc đầu tiên bạn làm là gì?",
+          dare: "Nói chuyện bằng giọng lồng tiếng phim tình cảm sến súa cho đến hết lượt tiếp theo.",
+          truthCond: "1/2 ly",
+          dareCond: "1 ly"
+        },
+        t: 0
+      },
+      {
+        en: {
+          truth: "What is the most embarrassing moment you've had in front of your partner?",
+          dare: "Trace a secret word on your partner's palm with your finger and let them guess it.",
+          truthCond: "0.5 glass",
+          dareCond: "0.5 glass"
+        },
+        vi: {
+          truth: "Khoảnh khắc quê độ nhất của bạn trước mặt đối phương từ trước tới nay là gì?",
+          dare: "Dùng ngón tay viết một từ bí mật lên lòng bàn tay đối phương để họ đoán.",
+          truthCond: "1/2 ly",
+          dareCond: "1/2 ly"
+        },
+        t: 0
+      },
+      {
+        en: {
+          truth: "Which dish or snack could you eat every day with your partner without ever getting tired of it?",
+          dare: "Give your partner 3 rapid-fire compliments in 10 seconds without repeating a word.",
+          truthCond: "0.5 glass",
+          dareCond: "0.5 glass"
+        },
+        vi: {
+          truth: "Món ăn nào bạn có thể ăn cùng đối phương mỗi ngày mà không bao giờ chán?",
+          dare: "Khen đối phương 3 câu liên tiếp trong 10 giây không được lặp từ.",
+          truthCond: "1/2 ly",
+          dareCond: "1/2 ly"
+        },
+        t: 10
+      },
+      {
+        en: {
+          truth: "What is one fun date idea we haven't tried yet that we must do this month?",
+          dare: "Clink glasses together and take a celebratory sip to finish the demo.",
+          truthCond: "0.5 glass",
+          dareCond: "1 glass"
+        },
+        vi: {
+          truth: "Một ý tưởng hẹn hò vui vẻ nào hai đứa chưa từng thử mà nhất định phải làm trong tháng này?",
+          dare: "Cụng ly và uống một ngụm chúc mừng hoàn thành bản Demo.",
+          truthCond: "1/2 ly",
+          dareCond: "1 ly"
+        },
+        t: 0
+      }
+    ];
+
+    // ==========================================
+    // 2. FULL DECK (45 CARDS)
+    // ==========================================
+    const FULL_DECK = [
+      {
+        en: {
+          truth: "What exact moment together made you realize you genuinely loved your partner?",
+          dare: "Look straight into each other's eyes without blinking or laughing for 30 seconds, then share a tight 15-second embrace.",
+          truthCond: "0.5 glass",
+          dareCond: "0.5 glass"
+        },
+        vi: {
+          truth: "Khoảnh khắc nào ở bên nhau khiến bạn nhận ra mình thực sự yêu đối phương?",
+          dare: "Nhìn thẳng vào mắt nhau không chớp, không cười trong 30 giây, sau đó ôm chặt đối phương 15 giây.",
+          truthCond: "1/2 ly",
+          dareCond: "1/2 ly"
+        },
+        t: 30
+      },
+      {
+        en: {
+          truth: "What was your very first impression when you met, and what surprises you most about them now?",
+          dare: "Kiss 3 different spots anywhere on your partner's face (excluding the lips).",
+          truthCond: "0.5 glass",
+          dareCond: "0.5 glass"
+        },
+        vi: {
+          truth: "Ấn tượng đầu tiên của bạn về đối phương lúc mới gặp là gì, và điều gì bây giờ khiến bạn bất ngờ nhất?",
+          dare: "Hôn lên 3 vị trí bất kỳ trên khuôn mặt đối phương (trừ môi).",
+          truthCond: "1/2 ly",
+          dareCond: "1/2 ly"
+        },
+        t: 0
+      },
+      {
+        en: {
+          truth: "Which small, everyday habit of your partner always warms your heart or gives you butterflies?",
+          dare: "Feed your partner a sip of your drink directly from your own lips.",
+          truthCond: "0.5 glass",
+          dareCond: "1 glass"
+        },
+        vi: {
+          truth: "Hành động nhỏ nhặt đời thường nào của đối phương luôn khiến bạn thấy ấm lòng hoặc rung động?",
+          dare: "Đút cho đối phương uống 1 ngụm rượu/bia bằng chính miệng của bạn.",
+          truthCond: "1/2 ly",
+          dareCond: "1 ly"
+        },
+        t: 0
+      },
+      {
+        en: {
+          truth: "Is there anything you've kept quiet or hesitated to say out of fear of hurting or worrying your partner?",
+          dare: "Give your partner a slow, focused shoulder, neck, and nape massage for 60 seconds.",
+          truthCond: "1 glass",
+          dareCond: "1 glass"
+        },
+        vi: {
+          truth: "Có điều gì bạn từng giấu hoặc ngại nói ra vì sợ đối phương buồn hay suy nghĩ không?",
+          dare: "Massage vai, cổ và sau gáy cho đối phương trong 1 phút.",
+          truthCond: "1 ly",
+          dareCond: "1 ly"
+        },
+        t: 60
+      },
+      {
+        en: {
+          truth: "Back when you were first flirting, did you use any secret tactics or harmless white lies to impress them?",
+          dare: "Scroll back to your very first chat thread together and read the first 5 messages aloud dramatically.",
+          truthCond: "0.5 glass",
+          dareCond: "1 glass"
+        },
+        vi: {
+          truth: "Hồi mới tán tỉnh nhau, có chiêu trò hay lời nói dối vô hại nào bạn từng dùng để gây ấn tượng với đối phương không?",
+          dare: "Mở lại đoạn chat đầu tiên của hai đứa và đọc to 5 tin nhắn đầu tiên bằng giọng thật diễn cảm.",
+          truthCond: "1/2 ly",
+          dareCond: "1 ly"
+        },
+        t: 0
+      },
+      {
+        en: {
+          truth: "Which scent, dish, or melody instantly reminds you of your partner the second you encounter it?",
+          dare: "Whisper into your partner's ear one experience you crave doing together next month.",
+          truthCond: "0.5 glass",
+          dareCond: "0.5 glass"
+        },
+        vi: {
+          truth: "Mùi hương, món ăn hoặc giai điệu nào mỗi khi bắt gặp là bạn lập tức nhớ ngay đến đối phương?",
+          dare: "Thì thầm vào tai đối phương một điều bạn khao khát cả hai sẽ cùng trải nghiệm trong tháng tới.",
+          truthCond: "1/2 ly",
+          dareCond: "1/2 ly"
+        },
+        t: 0
+      },
+      {
+        en: {
+          truth: "When do you feel most deeply loved and cherished by your partner?",
+          dare: "Rest your head on your partner's shoulder or chest, interlock fingers, and hold that pose through the next turn.",
+          truthCond: "0.5 glass",
+          dareCond: "0.5 glass"
+        },
+        vi: {
+          truth: "Bạn cảm thấy được yêu thương và trân trọng nhất khi đối phương làm gì cho bạn?",
+          dare: "Tựa đầu vào vai/ngực đối phương, đan chặt tay và giữ nguyên tư thế đó hết lượt tiếp theo.",
+          truthCond: "1/2 ly",
+          dareCond: "1/2 ly"
+        },
+        t: 0
+      },
+      {
+        en: {
+          truth: "In your eyes, what is the single most magnetic physical feature and personality trait of your partner?",
+          dare: "Take your partner's phone and capture a candid photo of them right here from the angle you find most attractive.",
+          truthCond: "0.5 glass",
+          dareCond: "0.5 glass"
+        },
+        vi: {
+          truth: "Trong mắt bạn, điểm quyến rũ nhất trên cơ thể và trong tính cách của đối phương là gì?",
+          dare: "Cầm điện thoại của đối phương, chụp cho họ một bức ảnh ngay tại đây theo đúng góc độ bạn thấy họ cuốn hút nhất.",
+          truthCond: "1/2 ly",
+          dareCond: "1/2 ly"
+        },
+        t: 0
+      },
+      {
+        en: {
+          truth: "Which ordinary, unscripted moment of your partner looks so cinematic you wish you could freeze time?",
+          dare: "Put on a slow song and hold each other close in a slow dance for 30 seconds.",
+          truthCond: "0.5 glass",
+          dareCond: "0.5 glass"
+        },
+        vi: {
+          truth: "Khoảnh khắc đời thường nào của đối phương trông đẹp và điện ảnh đến mức bạn chỉ muốn ngắm mãi?",
+          dare: "Bật một bản nhạc chậm (slow) và cùng nhau ôm sát nhảy trong 30 giây.",
+          truthCond: "1/2 ly",
+          dareCond: "1/2 ly"
+        },
+        t: 30
+      },
+      {
+        en: {
+          truth: "What is the biggest lesson you've carried from your past that makes you value your current relationship more?",
+          dare: "Give 3 sincere, specific compliments about how your partner shows up in this relationship.",
+          truthCond: "1 glass",
+          dareCond: "1 glass"
+        },
+        vi: {
+          truth: "Điều lớn nhất bạn học được từ quá khứ để trân trọng mối quan hệ hiện tại của hai đứa là gì?",
+          dare: "Nói 3 lời khen chân thành nhất về những gì đối phương đã làm cho mối quan hệ này.",
+          truthCond: "1 ly",
+          dareCond: "1 ly"
+        },
+        t: 0
+      },
+      {
+        en: {
+          truth: "Was there a coincidence in your past where, had it gone differently, the two of you might never have met?",
+          dare: "Use your fingertip to trace a shared memory on your partner's bare back for them to guess.",
+          truthCond: "0.5 glass",
+          dareCond: "1 glass"
+        },
+        vi: {
+          truth: "Có sự tình cờ nào trong quá khứ mà nếu không xảy ra, có lẽ hai đứa đã không bao giờ gặp nhau không?",
+          dare: "Dùng ngón tay vẽ lên lưng đối phương một kỷ niệm chung của hai người để đối phương đoán.",
+          truthCond: "1/2 ly",
+          dareCond: "1 ly"
+        },
+        t: 0
+      },
+      {
+        en: {
+          truth: "If you had to define our love in 3 words plus one promise for the future, what would you say?",
+          dare: "Link arms for a toast and maintain unbroken eye contact until you both finish the sip.",
+          truthCond: "0.5 glass",
+          dareCond: "1 glass"
+        },
+        vi: {
+          truth: "Nếu mô tả tình yêu của chúng ta bằng 3 từ và một lời hứa cho tương lai, bạn sẽ nói gì?",
+          dare: "Chạm ly giao bôi với đối phương và giữ ánh mắt nhìn nhau đến khi uống cạn ngụm đó.",
+          truthCond: "1/2 ly",
+          dareCond: "1 ly"
+        },
+        t: 0
+      },
+      {
+        en: {
+          truth: "When was the very first time you had an explicitly 'dirty' thought about your partner, and what was the setting?",
+          dare: "Give your partner an uninterrupted, deep French kiss for 30 seconds.",
+          truthCond: "1 glass",
+          dareCond: "1 glass"
+        },
+        vi: {
+          truth: "Lần đầu tiên bạn có suy nghĩ \"đen tối\" về đối phương là khi nào và trong hoàn cảnh nào?",
+          dare: "Hôn sâu (French kiss) đối phương liên tục trong 30 giây không dừng lại.",
+          truthCond: "1 ly",
+          dareCond: "1 ly"
+        },
+        t: 30
+      },
+      {
+        en: {
+          truth: "Where on your body is a sensitive spot that your partner still hasn't explored enough?",
+          dare: "Glide your lips and tongue slowly from behind your partner's ear down to their collarbone for 20 seconds.",
+          truthCond: "1 glass",
+          dareCond: "1 glass"
+        },
+        vi: {
+          truth: "Trên cơ thể bạn, đâu là vùng nhạy cảm nhất mà đối phương chưa khai thác hết?",
+          dare: "Dùng môi và đầu lưỡi lướt nhẹ từ sau tai xuống xương quai xanh của đối phương trong 20 giây.",
+          truthCond: "1 ly",
+          dareCond: "1 ly"
+        },
+        t: 20
+      },
+      {
+        en: {
+          truth: "Is there an outfit your partner wears that makes you want to rip it off them the second you see it?",
+          dare: "Remove 1 item of clothing you're wearing right now (small accessories like rings or watches don't count).",
+          truthCond: "1 glass",
+          dareCond: "1.5 glasses"
+        },
+        vi: {
+          truth: "Có bộ trang phục nào của đối phương khiến bạn chỉ muốn \"lột bỏ\" ngay lập tức mỗi khi nhìn thấy không?",
+          dare: "Cởi bỏ 1 món đồ bất kỳ trên người bạn (không tính phụ kiện nhỏ như nhẫn/đồng hồ).",
+          truthCond: "1 ly",
+          dareCond: "1.5 ly"
+        },
+        t: 0
+      },
+      {
+        en: {
+          truth: "What is something your partner does that turns you on instantly, even when you're out in public?",
+          dare: "Straddle your partner's lap face-to-face, wrap your arms around their neck, and stay there for the next 2 turns.",
+          truthCond: "1 glass",
+          dareCond: "1.5 glasses"
+        },
+        vi: {
+          truth: "Điều gì ở đối phương khiến bạn bị kích thích ngay lập tức dù cả hai đang ở nơi đông người?",
+          dare: "Ngồi lên đùi đối phương (mặt đối mặt), ôm cổ họ và giữ nguyên tư thế đó trong 2 lượt chơi tiếp theo.",
+          truthCond: "1 ly",
+          dareCond: "1.5 ly"
+        },
+        t: 0
+      },
+      {
+        en: {
+          truth: "Which sound, breath, or phrase from your partner in bed makes you lose control fastest?",
+          dare: "Lean in close to your partner's ear and describe in a low, slow voice how attractive their body looks right now for 20 seconds.",
+          truthCond: "1 glass",
+          dareCond: "1 glass"
+        },
+        vi: {
+          truth: "Âm thanh, hơi thở hay câu nói nào của đối phương trên giường dễ làm bạn mất kiểm soát nhất?",
+          dare: "Ghé sát tai đối phương, thì thầm bằng giọng trầm mô tả vẻ đẹp cơ thể họ lúc này trong 20 giây.",
+          truthCond: "1 ly",
+          dareCond: "1 ly"
+        },
+        t: 20
+      },
+      {
+        en: {
+          truth: "Where can your partner touch you—or what can they do—that instantly melts away any anger or exhaustion?",
+          dare: "Gently bite your partner's earlobe or lower lip, then suck softly for 5 seconds.",
+          truthCond: "1 glass",
+          dareCond: "1 glass"
+        },
+        vi: {
+          truth: "Chỉ cần đối phương chạm vào đâu hoặc làm hành động gì là bạn lập tức \"đầu hàng\" dù đang giận hay mệt?",
+          dare: "Cắn nhẹ vào dái tai hoặc môi dưới của đối phương, sau đó mút nhẹ trong 5 giây.",
+          truthCond: "1 ly",
+          dareCond: "1 ly"
+        },
+        t: 5
+      },
+      {
+        en: {
+          truth: "Between a 5-minute deep kiss and slow kisses trailing all over your body, which do you crave more right now?",
+          dare: "Take a sip of your drink, hold it in your mouth, and pass it directly into your partner's mouth via a deep kiss.",
+          truthCond: "1 glass",
+          dareCond: "1.5 glasses"
+        },
+        vi: {
+          truth: "Giữa một nụ hôn sâu kéo dài 5 phút và những nụ hôn lướt khắp cơ thể, bạn khao khát điều nào hơn ngay lúc này?",
+          dare: "Nhấp một ngụm rượu vào miệng, giữ nguyên và truyền trực tiếp sang miệng đối phương qua một nụ hôn sâu.",
+          truthCond: "1 ly",
+          dareCond: "1.5 ly"
+        },
+        t: 0
+      },
+      {
+        en: {
+          truth: "What is the boldest place you've ever fantasized about being intimate together?",
+          dare: "Choose a discreet spot (inner thigh, hip, or below the collarbone) and leave a distinct hickey.",
+          truthCond: "1 glass",
+          dareCond: "1 glass"
+        },
+        vi: {
+          truth: "Nơi táo bạo nhất mà bạn từng nghĩ tới việc cả hai sẽ thân mật cùng nhau là ở đâu?",
+          dare: "Chọn một vị trí kín đáo (mặt trong đùi, hông hoặc dưới xương quai xanh) và để lại một dấu hôn (hickey) rõ nét.",
+          truthCond: "1 ly",
+          dareCond: "1 ly"
+        },
+        t: 0
+      },
+      {
+        en: {
+          truth: "Do you prefer having your partner take the lead, or being the one in control?",
+          dare: "Slip your hands under your partner's shirt and caress their bare back, waist, and chest for 30 seconds.",
+          truthCond: "1 glass",
+          dareCond: "1.5 glasses"
+        },
+        vi: {
+          truth: "Bạn thích được đối phương chủ động dẫn dắt hay thích là người kiểm soát cuộc chơi hơn?",
+          dare: "Luồn tay vào bên trong lớp áo của đối phương, chạm và vuốt ve trực tiếp lên da thịt vùng lưng, eo và ngực trong 30 giây.",
+          truthCond: "1 ly",
+          dareCond: "1.5 ly"
+        },
+        t: 30
+      },
+      {
+        en: {
+          truth: "Out of all the times you've been intimate, which specific move or technique from your partner stays rent-free in your head?",
+          dare: "Blindfold your partner and touch 3 spots on their body with your lips or tongue while they guess where.",
+          truthCond: "1 glass",
+          dareCond: "1 glass"
+        },
+        vi: {
+          truth: "Trong tất cả những lần gần gũi, hành động hoặc \"kỹ thuật\" nào của đối phương khiến bạn nhớ mãi không quên?",
+          dare: "Bịt mắt đối phương lại, dùng môi hoặc đầu lưỡi chạm vào 3 điểm trên cơ thể để họ đoán xem đó là đâu.",
+          truthCond: "1 ly",
+          dareCond: "1 ly"
+        },
+        t: 0
+      },
+      {
+        en: {
+          truth: "Which intimate encounter between the two of you happened in the riskiest situation where you could've been caught?",
+          dare: "Use only your mouth (no hands allowed) to unbutton or remove 1 piece of clothing from your partner.",
+          truthCond: "1.5 glasses",
+          dareCond: "1.5 glasses"
+        },
+        vi: {
+          truth: "Lần gần gũi nào của hai đứa diễn ra trong tình huống hồi hộp hoặc dễ bị người khác phát hiện nhất?",
+          dare: "Dùng miệng (không dùng tay) để cởi bỏ 1 món đồ hoặc tháo cúc áo trên người đối phương.",
+          truthCond: "1.5 ly",
+          dareCond: "1.5 ly"
+        },
+        t: 0
+      },
+      {
+        en: {
+          truth: "Which visual angle or expression of your partner in bed turns you on the strongest?",
+          dare: "Wrap your arms around your partner from behind, slide your hands under their shirt to caress their chest while kissing along their nape for 30 seconds.",
+          truthCond: "1.5 glasses",
+          dareCond: "1.5 glasses"
+        },
+        vi: {
+          truth: "Khoảnh khắc hoặc tư thế nào của đối phương trên giường khiến bạn bị kích thích thị giác mạnh nhất?",
+          dare: "Vòng ra sau lưng đối phương, ôm chặt, luồn tay vào trong áo xoa nhẹ ngực trong lúc hôn dọc theo gáy 30 giây.",
+          truthCond: "1.5 ly",
+          dareCond: "1.5 ly"
+        },
+        t: 30
+      },
+      {
+        en: {
+          truth: "Do you prefer a spontaneous, intense daytime quickie or a slow, hours-long session at night?",
+          dare: "Sit on your partner's lap facing away, lean back against their chest, and grind your hips rhythmically for 20 seconds.",
+          truthCond: "1.5 glasses",
+          dareCond: "2 glasses"
+        },
+        vi: {
+          truth: "Bạn thích kiểu \"nhanh và dứt khoát\" đầy bất ngờ vào ban ngày, hay một cuộc yêu chậm rãi kéo dài hàng giờ ban đêm hơn?",
+          dare: "Ngồi lên đùi đối phương trong tư thế quay lưng lại, tựa lưng vào ngực họ và chuyển động hông cọ xát nhịp nhàng 20 giây.",
+          truthCond: "1.5 ly",
+          dareCond: "2 ly"
+        },
+        t: 20
+      },
+      {
+        en: {
+          truth: "When was the last time you pleased yourself solo, and what scene with your partner were you picturing?",
+          dare: "Use the tip of your tongue to trace a slow, continuous line from your partner's navel all the way up to their chin.",
+          truthCond: "1.5 glasses",
+          dareCond: "1.5 glasses"
+        },
+        vi: {
+          truth: "Lần gần nhất bạn tự giải tỏa một mình là khi nào, và lúc đó bạn đang tưởng tượng đến cảnh gì về đối phương?",
+          dare: "Dùng đầu lưỡi vẽ từ từ một đường thẳng từ rốn lên đến tận cằm của đối phương.",
+          truthCond: "1.5 ly",
+          dareCond: "1.5 ly"
+        },
+        t: 0
+      },
+      {
+        en: {
+          truth: "What do you love seeing your partner wear (or just a single accessory) when you're alone behind closed doors?",
+          dare: "Use only one hand to unbutton/unzip your partner's pants (or unhook their bra) within 15 seconds.",
+          truthCond: "1.5 glasses",
+          dareCond: "1.5 glasses"
+        },
+        vi: {
+          truth: "Bạn thích đối phương mặc gì (hoặc chỉ đeo phụ kiện gì trên người) nhất khi cả hai ở riêng trong phòng?",
+          dare: "Chỉ dùng một tay duy nhất để tháo cúc/khóa quần (hoặc móc áo ngực) của đối phương trong vòng 15 giây.",
+          truthCond: "1.5 ly",
+          dareCond: "1.5 ly"
+        },
+        t: 15
+      },
+      {
+        en: {
+          truth: "On a scale of 1 to 10, how 'naughty' do you rate yourself in bed—and what score do you give your partner?",
+          dare: "Take off your shirt completely for the next 3 turns.",
+          truthCond: "1.5 glasses",
+          dareCond: "2 glasses"
+        },
+        vi: {
+          truth: "Trên thang điểm 10, bạn tự chấm độ \"hư hỏng\" trên giường của mình bao nhiêu điểm, và chấm đối phương bao nhiêu?",
+          dare: "Cởi bỏ hoàn toàn áo của bạn trong 3 lượt chơi tiếp theo.",
+          truthCond: "1.5 ly",
+          dareCond: "2 ly"
+        },
+        t: 0
+      },
+      {
+        en: {
+          truth: "What is your wildest 18+ fantasy involving the two of you that you haven't acted out yet?",
+          dare: "Blindfold your partner and alternate between an ice cube and warm breath/tongue across their neck, chest, and lower stomach for 30 seconds.",
+          truthCond: "2 glasses",
+          dareCond: "2 glasses"
+        },
+        vi: {
+          truth: "Giấc mơ ướt át hoặc tưởng tượng 18+ hoang dại nhất của bạn về cả hai mà chưa từng thực hiện là gì?",
+          dare: "Bịt mắt đối phương lại, luân phiên dùng một viên đá lạnh và hơi thở ấm áp/đầu lưỡi chạm vào vùng cổ, ngực và bụng dưới trong 30 giây.",
+          truthCond: "2 ly",
+          dareCond: "2 ly"
+        },
+        t: 30
+      },
+      {
+        en: {
+          truth: "What is your favorite position, and what exact detail about it gives you the strongest pleasure?",
+          dare: "Pin your partner down on the couch or bed, kiss them passionately, and grind rhythmically for 20 seconds.",
+          truthCond: "1.5 glasses",
+          dareCond: "2 glasses"
+        },
+        vi: {
+          truth: "Tư thế yêu thích nhất của bạn là gì và chi tiết nào ở tư thế đó mang lại khoái cảm mạnh nhất cho bạn?",
+          dare: "Đè đối phương xuống ghế/giường, thực hiện một nụ hôn nồng nhiệt kết hợp chuyển động hông nhịp nhàng trong 20 giây.",
+          truthCond: "1.5 ly",
+          dareCond: "2 ly"
+        },
+        t: 20
+      },
+      {
+        en: {
+          truth: "Is there a heavier kink or dynamic (light bondage, spanking, mirrors, dominance) you've always wanted to try together?",
+          dare: "Bind your partner's wrists (using a silk ribbon, tie, or scarf) for the next 3 turns.",
+          truthCond: "1.5 glasses",
+          dareCond: "2 glasses"
+        },
+        vi: {
+          truth: "Có một sở thích 18+ hơi \"nặng đô\" hoặc khác biệt nào (như BDSM nhẹ, trói tay, spanking, gương soi...) bạn luôn muốn thử với đối phương không?",
+          dare: "Trói hai tay đối phương (bằng dây lụa, cà vạt hoặc khăn) trong 3 lượt chơi tiếp theo.",
+          truthCond: "1.5 ly",
+          dareCond: "2 ly"
+        },
+        t: 0
+      },
+      {
+        en: {
+          truth: "When was your most intense climax with your partner, and what made that specific time unforgettable?",
+          dare: "Remove your partner's top and kiss all over their bare back and waist with your lips and tongue for 30 seconds.",
+          truthCond: "1.5 glasses",
+          dareCond: "2 glasses"
+        },
+        vi: {
+          truth: "Lần \"lên đỉnh\" mãnh liệt nhất của bạn với đối phương là vào lúc nào? Điều gì khiến lần đó đặc biệt đến vậy?",
+          dare: "Cởi bỏ áo ngoài của đối phương, dùng môi và đầu lưỡi hôn khắp vùng lưng và eo của họ trong 30 giây.",
+          truthCond: "1.5 ly",
+          dareCond: "2 ly"
+        },
+        t: 30
+      },
+      {
+        en: {
+          truth: "What is something in bed you wish your partner would do more often or more intensely, even if you've been shy to ask?",
+          dare: "Explore and tease your partner's most intimate area over their clothes with your hand for 30 seconds.",
+          truthCond: "1.5 glasses",
+          dareCond: "2 glasses"
+        },
+        vi: {
+          truth: "Có điều gì trên giường mà bạn luôn muốn đối phương làm nhiều hơn hoặc mạnh bạo hơn nhưng lại ngại mở lời?",
+          dare: "Dùng tay khám phá và kích thích vùng kín của đối phương qua lớp quần áo trong 30 giây.",
+          truthCond: "1.5 ly",
+          dareCond: "2 ly"
+        },
+        t: 30
+      },
+      {
+        en: {
+          truth: "In bed, do you crave being the Dominant (giving orders, taking control) or the Submissive (restrained, obeying every command)?",
+          dare: "Pin both of your partner's wrists above their head with one hand while your free hand explores their body for 30 seconds.",
+          truthCond: "1.5 glasses",
+          dareCond: "2 glasses"
+        },
+        vi: {
+          truth: "Trong cuộc yêu, bạn muốn mình là người thống trị (ra lệnh, kiểm soát) hay người phục tùng (bị trói, nghe theo mọi yêu cầu) hơn?",
+          dare: "Giữ chặt hai cổ tay đối phương lên quá đầu bằng một tay, tay còn lại tự do khám phá cơ thể họ trong 30 giây.",
+          truthCond: "1.5 ly",
+          dareCond: "2 ly"
+        },
+        t: 30
+      },
+      {
+        en: {
+          truth: "Besides the bed, which spot in this room or home makes you want to hook up right this second?",
+          dare: "Perform a 30-second sensual lap dance on your partner's lap to any song.",
+          truthCond: "1.5 glasses",
+          dareCond: "2 glasses"
+        },
+        vi: {
+          truth: "Ngoài chiếc giường quen thuộc, vị trí nào trong căn phòng/căn nhà này làm bạn muốn \"lâm trận\" ngay lập tức nhất?",
+          dare: "Thực hiện màn lap dance (nhảy gợi cảm trên đùi đối phương) trong 30 giây theo một bản nhạc bất kỳ.",
+          truthCond: "1.5 ly",
+          dareCond: "2 ly"
+        },
+        t: 30
+      },
+      {
+        en: {
+          truth: "What pet name or title do you love hearing your partner call you when things peak (e.g., Daddy, Mommy, Good girl/boy, etc.)?",
+          dare: "Lightly bite and suck on your partner's neck or inner thigh for 10 seconds—your partner isn't allowed to make a sound.",
+          truthCond: "1.5 glasses",
+          dareCond: "1.5 glasses"
+        },
+        vi: {
+          truth: "Bạn thích nghe đối phương gọi mình bằng danh xưng nào (ví dụ: Daddy, Mommy, Bé hư, Chủ nhân, hoặc lời khen táo bạo...) khi đang cao trào?",
+          dare: "Dùng răng cắn nhẹ và mút vào vùng cổ hoặc mặt trong đùi của đối phương 10 giây; đối phương không được phát ra tiếng động.",
+          truthCond: "1.5 ly",
+          dareCond: "1.5 ly"
+        },
+        t: 10
+      },
+      {
+        en: {
+          truth: "Which passionate or marathon session between the two of you stands out as your all-time favorite?",
+          dare: "Take off your underwear completely for the next 3 turns (keeping outer clothes on).",
+          truthCond: "2 glasses",
+          dareCond: "2 glasses"
+        },
+        vi: {
+          truth: "Kỷ niệm \"yêu\" cuồng nhiệt hoặc kéo dài nhất của hai đứa từ trước đến nay là lần nào?",
+          dare: "Cởi bỏ hoàn toàn đồ lót của bạn trong 3 lượt chơi tiếp theo (vẫn mặc áo/quần ngoài).",
+          truthCond: "2 ly",
+          dareCond: "2 ly"
+        },
+        t: 0
+      },
+      {
+        en: {
+          truth: "If we did a roleplay scenario tonight, which character would you play and who would you want your partner to be?",
+          dare: "Partner lies back with eyes closed; describe step-by-step how you'll undress and touch them for 30 seconds without touching them yet.",
+          truthCond: "1.5 glasses",
+          dareCond: "1.5 glasses"
+        },
+        vi: {
+          truth: "Nếu đêm nay hai đứa chơi nhập vai (roleplay), bạn muốn đóng vai nhân vật nào và muốn đối phương đóng vai gì?",
+          dare: "Đối phương nằm ngửa nhắm mắt, bạn dùng lời nói mô tả chi tiết từng bước cách sẽ cởi đồ và chạm vào họ trong 30 giây mà chưa được chạm tay.",
+          truthCond: "1.5 ly",
+          dareCond: "1.5 ly"
+        },
+        t: 30
+      },
+      {
+        en: {
+          truth: "What is something in bed you used to swear you'd 'never try,' yet being with your partner made you curious to explore?",
+          dare: "Have your partner lie across your lap; deliver 3 firm spanks escalating from light to hard, then soothe them with a kiss.",
+          truthCond: "1.5 glasses",
+          dareCond: "1.5 glasses"
+        },
+        vi: {
+          truth: "Có điều gì trong chuyện chăn gối trước đây bạn từng nghĩ mình \"không bao giờ thử\", nhưng khi ở bên đối phương lại bắt đầu tò mò?",
+          dare: "Đối phương nằm sấp qua đùi bạn; thực hiện 3 cú đánh (spank) dứt khoát từ nhẹ đến mạnh vào mông đối phương, sau đó xoa dịu bằng một nụ hôn.",
+          truthCond: "1.5 ly",
+          dareCond: "1.5 ly"
+        },
+        t: 0
+      },
+      {
+        en: {
+          truth: "If we filmed a private 15-second clip tonight (and deleted it right after), what scene would you want to capture?",
+          dare: "Lightly cover your partner's mouth or hold their throat safely for 5 seconds, followed immediately by a deep kiss.",
+          truthCond: "2 glasses",
+          dareCond: "2 glasses"
+        },
+        vi: {
+          truth: "Nếu phải quay một đoạn video ngắn 15 giây của cả hai (và xóa ngay sau đó), bạn muốn quay cảnh gì nhất?",
+          dare: "Dùng tay bịt nhẹ miệng/giữ nhẹ vùng cổ đối phương ở mức an toàn trong 5 giây kết hợp một nụ hôn sâu ngay sau đó.",
+          truthCond: "2 ly",
+          dareCond: "2 ly"
+        },
+        t: 5
+      },
+      {
+        en: {
+          truth: "Right now, holding nothing back, what do you want your partner to do to you with their mouth or hands for 5 minutes?",
+          dare: "Slide your hand directly inside your partner's underwear, hold still to feel their warmth for 15 seconds, then tease for 25 seconds.",
+          truthCond: "2 glasses",
+          dareCond: "2.5 glasses"
+        },
+        vi: {
+          truth: "Ngay lúc này, nếu không cần giữ ý, bạn muốn đối phương dùng miệng hoặc tay làm gì cho bạn trong 5 phút?",
+          dare: "Luồn tay trực tiếp vào bên trong đồ lót của đối phương, giữ yên cảm nhận hơi ấm 15 giây rồi vuốt ve kích thích thêm 25 giây.",
+          truthCond: "2 ly",
+          dareCond: "2.5 ly"
+        },
+        t: 40
+      },
+      {
+        en: {
+          truth: "How long do you like foreplay to last, and do you prefer being teased by mouth or by hands?",
+          dare: "Both of you remove your tops for the next 3 turns.",
+          truthCond: "2 glasses",
+          dareCond: "2 glasses"
+        },
+        vi: {
+          truth: "Bạn thích màn dạo đầu kéo dài bao lâu và thích được kích thích bằng miệng hay bằng tay hơn?",
+          dare: "Cởi bỏ trang phục phía trên của cả hai người trong 3 lượt chơi tiếp theo.",
+          truthCond: "2 ly",
+          dareCond: "2 ly"
+        },
+        t: 0
+      },
+      {
+        en: {
+          truth: "If you could pick just one move to drive your partner completely wild in bed tonight, what would it be?",
+          dare: "Pull down your partner's bottoms and tease them orally for 30 seconds—stopping right as they start getting into it.",
+          truthCond: "2 glasses",
+          dareCond: "2.5 glasses"
+        },
+        vi: {
+          truth: "Nếu chỉ được chọn đúng 1 hành động duy nhất để làm đối phương \"mất trí\" trên giường đêm nay, bạn sẽ làm gì?",
+          dare: "Cởi bỏ phần quần/váy dưới của đối phương và dùng miệng/lưỡi kích thích trong đúng 30 giây — sau đó dừng lại ngay khi họ bắt đầu cuốn theo.",
+          truthCond: "2 ly",
+          dareCond: "2.5 ly"
+        },
+        t: 30
+      },
+      {
+        en: {
+          truth: "On a scale of 1 to 10, how high is your desire right this second, and what's fueling it?",
+          dare: "Partner becomes 'Master' for the next 2 minutes; you must obey every consensual 18+ command.",
+          truthCond: "2 glasses",
+          dareCond: "2.5 glasses"
+        },
+        vi: {
+          truth: "Ngay lúc này, mức độ ham muốn của bạn trên thang điểm 10 đang là bao nhiêu và điều gì khiến nó tăng cao như vậy?",
+          dare: "Đối phương trở thành \"Chủ nhân\" trong 2 phút tiếp theo; bạn phải thực hiện mọi mệnh lệnh 18+ của họ (miễn là đồng thuận).",
+          truthCond: "2 ly",
+          dareCond: "2.5 ly"
+        },
+        t: 120
+      },
+      {
+        en: {
+          truth: "What is the opening scene for tonight's 'main event' that you're craving most in your head right now?",
+          dare: "Perform a 30-second sensual lap dance and body grind on your partner's lap to any song.",
+          truthCond: "2 glasses",
+          dareCond: "2 glasses"
+        },
+        vi: {
+          truth: "Kịch bản mở màn cho \"hiệp chính\" đêm nay mà bạn đang khao khát nhất trong đầu lúc này diễn ra như thế nào?",
+          dare: "Thực hiện màn lap dance (nhảy gợi cảm và cọ xát trên đùi đối phương) trong 30 giây theo một bản nhạc bất kỳ.",
+          truthCond: "2 ly",
+          dareCond: "2 ly"
+        },
+        t: 30
+      }
+    ];
+
+    // ==========================================
+    // 3. SECRET WAR ONLY / ĐẠI CHIẾN 2027 (30 CARDS)
+    // ==========================================
+    const SPICY_18_DECK = [
+      {
+        en: {
+          truth: "When was the very first time you had a 'dirty' thought about your partner, and what did you picture?",
+          dare: "Give your partner an uninterrupted, deep French kiss for 30 seconds.",
+          truthCond: "1 glass",
+          dareCond: "1 glass"
+        },
+        vi: {
+          truth: "Lần đầu tiên bạn có suy nghĩ \"đen tối\" về đối phương là khi nào và lúc đó bạn tưởng tượng điều gì?",
+          dare: "Hôn sâu (French kiss) đối phương liên tục trong 30 giây không dừng lại.",
+          truthCond: "1 ly",
+          dareCond: "1 ly"
+        },
+        t: 30
+      },
+      {
+        en: {
+          truth: "What was your very first 18+ experience like—passionate like a movie or awkwardly funny?",
+          dare: "Glide your lips and tongue slowly from behind your partner's ear down to their collarbone for 20 seconds.",
+          truthCond: "1 glass",
+          dareCond: "1 glass"
+        },
+        vi: {
+          truth: "Trải nghiệm 18+ đầu tiên trong đời của bạn diễn ra trong hoàn cảnh nào — cuồng nhiệt như phim hay lúng túng buồn cười?",
+          dare: "Dùng môi và đầu lưỡi lướt chậm từ sau tai xuống xương quai xanh của đối phương trong 20 giây.",
+          truthCond: "1 ly",
+          dareCond: "1 ly"
+        },
+        t: 20
+      },
+      {
+        en: {
+          truth: "Where is your ultimate physical weak spot—the sensitive zone where one touch makes you instantly surrender?",
+          dare: "Gently bite your partner's earlobe or lower lip, then suck softly for 5 seconds.",
+          truthCond: "1 glass",
+          dareCond: "1 glass"
+        },
+        vi: {
+          truth: "Điểm yếu chí mạng trên cơ thể bạn (vùng nhạy cảm nhất) mà chỉ cần đối phương chạm vào là bạn lập tức \"đầu hàng\" nằm ở đâu?",
+          dare: "Cắn nhẹ vào dái tai hoặc môi dưới của đối phương, sau đó mút nhẹ trong 5 giây.",
+          truthCond: "1 ly",
+          dareCond: "1 ly"
+        },
+        t: 5
+      },
+      {
+        en: {
+          truth: "Is there an 18+ preference or subtle detail during intimacy that you secretly love but haven't voiced yet?",
+          dare: "Take a sip of your drink, hold it in your mouth, and pass it directly into your partner's mouth via a deep kiss.",
+          truthCond: "1 glass",
+          dareCond: "1.5 glasses"
+        },
+        vi: {
+          truth: "Có một sở thích 18+ hoặc chi tiết nhỏ nào trong lúc gần gũi mà bạn cực kỳ thích nhưng chưa từng nói thẳng với đối phương?",
+          dare: "Nhấp một ngụm rượu vào miệng, giữ nguyên và truyền trực tiếp sang miệng đối phương qua một nụ hôn sâu.",
+          truthCond: "1 ly",
+          dareCond: "1.5 ly"
+        },
+        t: 0
+      },
+      {
+        en: {
+          truth: "In your past before meeting your partner, what was your wildest or most unforgettable intimate experience?",
+          dare: "Remove 1 item of clothing you're wearing right now (small accessories like rings or watches don't count).",
+          truthCond: "1.5 glasses",
+          dareCond: "1.5 glasses"
+        },
+        vi: {
+          truth: "Trong quá khứ, trải nghiệm thân mật đáng nhớ nhất hoặc điên rồ nhất của bạn trước khi quen đối phương là gì?",
+          dare: "Cởi bỏ 1 món đồ bất kỳ trên người bạn (không tính phụ kiện nhỏ như nhẫn/đồng hồ).",
+          truthCond: "1.5 ly",
+          dareCond: "1.5 ly"
+        },
+        t: 0
+      },
+      {
+        en: {
+          truth: "What is something your partner does that turns you on instantly, even when you're out in public?",
+          dare: "Straddle your partner's lap face-to-face, wrap your arms around their neck, and stay pressed close for the next 2 turns.",
+          truthCond: "1 glass",
+          dareCond: "1.5 glasses"
+        },
+        vi: {
+          truth: "Điều gì ở đối phương khiến bạn bị kích thích ngay lập tức dù cả hai đang ở nơi đông người?",
+          dare: "Ngồi lên đùi đối phương (mặt đối mặt), ôm cổ họ và giữ nguyên tư thế áp sát đó trong 2 lượt chơi tiếp theo.",
+          truthCond: "1 ly",
+          dareCond: "1.5 ly"
+        },
+        t: 0
+      },
+      {
+        en: {
+          truth: "Which sound, breath, or phrase from your partner in bed makes you lose control fastest?",
+          dare: "Lean in close to your partner's ear and whisper in a deep voice exactly what you want to do to their body tonight for 20 seconds.",
+          truthCond: "1 glass",
+          dareCond: "1 glass"
+        },
+        vi: {
+          truth: "Âm thanh, hơi thở hay câu nói nào của đối phương trên giường dễ làm bạn mất kiểm soát nhất?",
+          dare: "Ghé sát tai đối phương, thì thầm bằng giọng trầm mô tả chi tiết những gì bạn muốn làm với cơ thể họ tối nay trong 20 giây.",
+          truthCond: "1 ly",
+          dareCond: "1 ly"
+        },
+        t: 20
+      },
+      {
+        en: {
+          truth: "What do you love seeing your partner wear (or just a single accessory) when you're alone behind closed doors?",
+          dare: "Slip your hands under your partner's shirt and caress their bare back, waist, and chest for 30 seconds.",
+          truthCond: "1 glass",
+          dareCond: "1.5 glasses"
+        },
+        vi: {
+          truth: "Bạn thích đối phương mặc gì (hoặc chỉ đeo một phụ kiện nào đó trên người) nhất khi cả hai ở riêng trong phòng?",
+          dare: "Luồn tay vào bên trong lớp áo của đối phương, chạm và vuốt ve trực tiếp lên da thịt vùng lưng, eo và ngực trong 30 giây.",
+          truthCond: "1 ly",
+          dareCond: "1.5 ly"
+        },
+        t: 30
+      },
+      {
+        en: {
+          truth: "Was there a past 18+ experience that felt underwhelming or terrible, and what does it make you appreciate most about your partner now?",
+          dare: "Blindfold your partner and touch 3 sensitive spots on their body with your lips or tongue for them to guess where.",
+          truthCond: "1 glass",
+          dareCond: "1 glass"
+        },
+        vi: {
+          truth: "Có một trải nghiệm 18+ trong quá khứ nào khiến bạn cảm thấy hụt hẫng hoặc tệ nhất, và điều đó khiến bạn trân trọng điểm gì ở đối phương hiện tại?",
+          dare: "Bịt mắt đối phương lại, dùng môi hoặc đầu lưỡi chạm vào 3 điểm nhạy cảm trên cơ thể để họ đoán xem đó là đâu.",
+          truthCond: "1 ly",
+          dareCond: "1 ly"
+        },
+        t: 0
+      },
+      {
+        en: {
+          truth: "Out of all the times you've been intimate together, which specific move or technique from your partner impressed you most?",
+          dare: "Use only your mouth (no hands allowed) to unbutton or remove 1 piece of clothing from your partner.",
+          truthCond: "1.5 glasses",
+          dareCond: "1.5 glasses"
+        },
+        vi: {
+          truth: "Trong tất cả những lần gần gũi của hai đứa, hành động hoặc \"kỹ thuật\" nào của đối phương khiến bạn ấn tượng nhất?",
+          dare: "Dùng miệng (không dùng tay) để cởi bỏ 1 món đồ hoặc tháo cúc áo trên người đối phương.",
+          truthCond: "1.5 ly",
+          dareCond: "1.5 ly"
+        },
+        t: 0
+      },
+      {
+        en: {
+          truth: "Which visual angle or expression of your partner in bed turns you on the strongest?",
+          dare: "Wrap your arms around your partner from behind, slide your hands under their shirt to caress their chest while kissing along their nape for 30 seconds.",
+          truthCond: "1.5 glasses",
+          dareCond: "1.5 glasses"
+        },
+        vi: {
+          truth: "Khoảnh khắc hoặc góc nhìn nào của đối phương trên giường khiến bạn bị kích thích thị giác mạnh nhất?",
+          dare: "Vòng ra sau lưng đối phương, ôm chặt, luồn tay vào trong áo xoa nhẹ ngực trong lúc hôn dọc theo gáy 30 giây.",
+          truthCond: "1.5 ly",
+          dareCond: "1.5 ly"
+        },
+        t: 30
+      },
+      {
+        en: {
+          truth: "How long do you like foreplay to last, and do you prefer being teased by mouth or by hands?",
+          dare: "Place an ice cube on your partner's collarbone and use your lips and tongue to slide it down to their lower abdomen.",
+          truthCond: "1.5 glasses",
+          dareCond: "1.5 glasses"
+        },
+        vi: {
+          truth: "Bạn thích màn dạo đầu kéo dài bao lâu và thích được đối phương kích thích bằng miệng hay bằng tay hơn?",
+          dare: "Đặt một viên đá lạnh lên xương quai xanh của đối phương và dùng môi/lưỡi đẩy viên đá đó trượt dọc xuống vùng bụng dưới.",
+          truthCond: "1.5 ly",
+          dareCond: "1.5 ly"
+        },
+        t: 0
+      },
+      {
+        en: {
+          truth: "What is something in bed you used to think you'd 'never try,' yet being with your partner made you curious to explore?",
+          dare: "Sit on your partner's lap facing away, lean back against their chest, and grind your hips rhythmically for 20 seconds.",
+          truthCond: "1.5 glasses",
+          dareCond: "2 glasses"
+        },
+        vi: {
+          truth: "Có điều gì trong chuyện chăn gối trước đây bạn từng nghĩ mình \"không bao giờ thử\", nhưng khi ở bên đối phương lại bắt đầu tò mò?",
+          dare: "Ngồi lên đùi đối phương trong tư thế quay lưng lại, tựa lưng vào ngực họ và chuyển động hông cọ xát nhịp nhàng 20 giây.",
+          truthCond: "1.5 ly",
+          dareCond: "2 ly"
+        },
+        t: 20
+      },
+      {
+        en: {
+          truth: "What is the boldest location you've ever fantasized about—or actually tried in the past—for having sex?",
+          dare: "Use only one hand to unbutton/unzip your partner's pants (or unhook their bra) within 15 seconds.",
+          truthCond: "1.5 glasses",
+          dareCond: "1.5 glasses"
+        },
+        vi: {
+          truth: "Nơi táo bạo nhất mà bạn từng nghĩ tới (hoặc từng thử trong quá khứ) việc quan hệ tình dục là ở đâu?",
+          dare: "Chỉ dùng một tay duy nhất để tháo cúc/khóa quần (hoặc móc áo ngực) của đối phương trong vòng 15 giây.",
+          truthCond: "1.5 ly",
+          dareCond: "1.5 ly"
+        },
+        t: 15
+      },
+      {
+        en: {
+          truth: "Is there a specific natural scent, patch of skin, or body part on your partner that makes you want to bite or kiss endlessly?",
+          dare: "Take off your shirt completely for the next 3 turns (or for the rest of the game if you prefer).",
+          truthCond: "1.5 glasses",
+          dareCond: "2 glasses"
+        },
+        vi: {
+          truth: "Có một sở thích về mùi hương tự nhiên, làn da hay vị trí cụ thể nào trên cơ thể đối phương khiến bạn chỉ muốn \"cắn\" hoặc hôn mãi không rời?",
+          dare: "Cởi bỏ hoàn toàn áo của bạn trong 3 lượt chơi tiếp theo (hoặc đến hết ván nếu bạn thích).",
+          truthCond: "1.5 ly",
+          dareCond: "2 ly"
+        },
+        t: 0
+      },
+      {
+        en: {
+          truth: "What is your favorite position, and what exact detail about it gives you the strongest pleasure?",
+          dare: "Pin your partner down on the couch or bed, kiss them passionately, and grind rhythmically for 20 seconds.",
+          truthCond: "1.5 glasses",
+          dareCond: "2 glasses"
+        },
+        vi: {
+          truth: "Tư thế yêu thích nhất của bạn là gì và chi tiết nào ở tư thế đó mang lại khoái cảm mạnh nhất cho bạn?",
+          dare: "Đè đối phương xuống ghế/giường, thực hiện một nụ hôn nồng nhiệt kết hợp chuyển động hông nhịp nhàng trong 20 giây.",
+          truthCond: "1.5 ly",
+          dareCond: "2 ly"
+        },
+        t: 20
+      },
+      {
+        en: {
+          truth: "Do you have any specific kinks or fetishes like light BDSM, wrist bondage, spanking, or breath control?",
+          dare: "Bind your partner's wrists (using a silk ribbon, tie, or scarf) for the next 3 turns.",
+          truthCond: "1.5 glasses",
+          dareCond: "2 glasses"
+        },
+        vi: {
+          truth: "Bạn có sở thích đặc biệt (kink/fetish) nào như BDSM nhẹ, trói tay, spanking, hay bị kiểm soát hơi thở không?",
+          dare: "Trói hai tay đối phương (bằng dây lụa, cà vạt hoặc khăn) trong 3 lượt chơi tiếp theo.",
+          truthCond: "1.5 ly",
+          dareCond: "2 ly"
+        },
+        t: 0
+      },
+      {
+        en: {
+          truth: "What was your most intense orgasm ever like, and what exactly triggered it?",
+          dare: "Remove your partner's top and kiss all over their bare back and waist with your lips and tongue for 30 seconds.",
+          truthCond: "1.5 glasses",
+          dareCond: "2 glasses"
+        },
+        vi: {
+          truth: "Lần \"lên đỉnh\" mãnh liệt nhất của bạn từ trước tới nay diễn ra như thế nào? Điều gì đã kích hoạt nó?",
+          dare: "Cởi bỏ áo ngoài của đối phương, dùng môi và đầu lưỡi hôn khắp vùng lưng và eo của họ trong 30 giây.",
+          truthCond: "1.5 ly",
+          dareCond: "2 ly"
+        },
+        t: 30
+      },
+      {
+        en: {
+          truth: "What pet name or title do you love hearing your partner call you when things peak (e.g., Daddy, Mommy, Good girl/boy, etc.)?",
+          dare: "Lightly bite and suck on your partner's neck or inner thigh for 10 seconds—your partner isn't allowed to make a sound.",
+          truthCond: "1.5 glasses",
+          dareCond: "1.5 glasses"
+        },
+        vi: {
+          truth: "Bạn thích nghe đối phương gọi mình bằng danh xưng nào (ví dụ: Daddy, Mommy, Bé hư, Chủ nhân, hoặc lời khen táo bạo...) khi đang cao trào?",
+          dare: "Dùng răng cắn nhẹ và mút vào vùng cổ hoặc mặt trong đùi của đối phương 10 giây; đối phương không được phát ra tiếng động.",
+          truthCond: "1.5 ly",
+          dareCond: "1.5 ly"
+        },
+        t: 10
+      },
+      {
+        en: {
+          truth: "In bed, what psychological trigger of yours is easiest for your partner to exploit (e.g., having your wrists pinned, being ordered around, or constant praise)?",
+          dare: "Pin both of your partner's wrists above their head with one hand while your free hand explores their body for 30 seconds.",
+          truthCond: "1.5 glasses",
+          dareCond: "2 glasses"
+        },
+        vi: {
+          truth: "Trong cuộc yêu, điểm yếu tâm lý nào của bạn dễ bị đối phương khai thác nhất (ví dụ: bị giữ chặt cổ tay, bị ra lệnh, hay bị khen ngợi liên tục)?",
+          dare: "Giữ chặt hai cổ tay đối phương lên quá đầu bằng một tay, tay còn lại tự do khám phá cơ thể họ trong 30 giây.",
+          truthCond: "1.5 ly",
+          dareCond: "2 ly"
+        },
+        t: 30
+      },
+      {
+        en: {
+          truth: "If we did a roleplay scenario tonight, which character would you play and who would you want your partner to be?",
+          dare: "Have your partner lie across your lap; deliver 3 firm spanks escalating from light to hard, then soothe them with a kiss.",
+          truthCond: "1.5 glasses",
+          dareCond: "1.5 glasses"
+        },
+        vi: {
+          truth: "Nếu đêm nay hai đứa chơi nhập vai (roleplay), bạn muốn đóng vai nhân vật nào và muốn đối phương đóng vai gì?",
+          dare: "Đối phương nằm sấp qua đùi bạn; thực hiện 3 cú đánh (spank) dứt khoát từ nhẹ đến mạnh vào mông đối phương, sau đó xoa dịu bằng một nụ hôn.",
+          truthCond: "1.5 ly",
+          dareCond: "1.5 ly"
+        },
+        t: 0
+      },
+      {
+        en: {
+          truth: "What pace and rhythm in bed (slow and deep vs. fast, relentless, and rough) brings you to climax easiest?",
+          dare: "Explore and tease your partner's most intimate area over their clothes with your hand for 30 seconds.",
+          truthCond: "1.5 glasses",
+          dareCond: "2 glasses"
+        },
+        vi: {
+          truth: "Tần suất và kiểu nhịp điệu yêu nào (chậm rãi sâu lắng hay nhanh, dồn dập và mạnh bạo) khiến bạn dễ đạt khoái cảm nhất?",
+          dare: "Dùng tay khám phá và kích thích vùng kín của đối phương qua lớp quần áo trong 30 giây.",
+          truthCond: "1.5 ly",
+          dareCond: "2 ly"
+        },
+        t: 30
+      },
+      {
+        en: {
+          truth: "From your past, is there an 18+ skill you picked up or perfected that you feel super confident using on your partner?",
+          dare: "Partner lies back with eyes closed; describe step-by-step how you'll undress and touch them for 30 seconds without touching them yet.",
+          truthCond: "1.5 glasses",
+          dareCond: "1.5 glasses"
+        },
+        vi: {
+          truth: "Trong quá khứ, có một kỹ năng 18+ nào bạn tự học hoặc đúc kết được mà bạn cực kỳ tự tin khi áp dụng lên đối phương?",
+          dare: "Đối phương nằm ngửa nhắm mắt, bạn dùng lời nói mô tả chi tiết từng bước cách sẽ cởi đồ và chạm vào họ trong 30 giây mà chưa được chạm tay.",
+          truthCond: "1.5 ly",
+          dareCond: "1.5 ly"
+        },
+        t: 30
+      },
+      {
+        en: {
+          truth: "Between making love in front of a large mirror watching every angle and doing it in pitch darkness focusing purely on touch, which do you pick?",
+          dare: "Lightly cover your partner's mouth or hold their throat safely for 5 seconds, followed immediately by a deep kiss.",
+          truthCond: "2 glasses",
+          dareCond: "2 glasses"
+        },
+        vi: {
+          truth: "Giữa việc làm tình trước gương lớn để nhìn thấy toàn bộ cơ thể hai đứa và việc làm tình trong bóng tối hoàn toàn để tập trung vào xúc giác, bạn chọn cái nào?",
+          dare: "Dùng tay bịt nhẹ miệng/giữ nhẹ vùng cổ đối phương ở mức an toàn trong 5 giây kết hợp một nụ hôn sâu ngay sau đó.",
+          truthCond: "2 ly",
+          dareCond: "2 ly"
+        },
+        t: 5
+      },
+      {
+        en: {
+          truth: "If you could introduce one toy or prop into our bedroom play, what would you want to try first?",
+          dare: "Take off your underwear completely for the next 3 turns (keeping outer clothes on).",
+          truthCond: "2 glasses",
+          dareCond: "2 glasses"
+        },
+        vi: {
+          truth: "Nếu được sử dụng thêm một món đồ chơi (sex toy) hoặc đạo cụ hỗ trợ trong cuộc yêu của hai đứa, bạn muốn thử món gì đầu tiên?",
+          dare: "Cởi bỏ hoàn toàn đồ lót của bạn trong 3 lượt chơi tiếp theo (vẫn mặc áo/quần ngoài).",
+          truthCond: "2 ly",
+          dareCond: "2 ly"
+        },
+        t: 0
+      },
+      {
+        en: {
+          truth: "What aftercare moment right after finishing makes you feel most deeply bonded and in love with your partner?",
+          dare: "Both of you remove your tops for the next 3 turns.",
+          truthCond: "2 glasses",
+          dareCond: "2 glasses"
+        },
+        vi: {
+          truth: "Khoảnh khắc nào sau khi \"lâm trận\" xong khiến bạn cảm thấy gắn kết và yêu đối phương sâu đậm nhất?",
+          dare: "Cởi bỏ trang phục phía trên của cả hai người trong 3 lượt chơi tiếp theo.",
+          truthCond: "2 ly",
+          dareCond: "2 ly"
+        },
+        t: 0
+      },
+      {
+        en: {
+          truth: "Right now, holding nothing back, what do you want your partner to do to you with their mouth or hands for 5 minutes?",
+          dare: "Slide your hand directly inside your partner's underwear, hold still to feel their warmth for 15 seconds, then tease for 25 seconds.",
+          truthCond: "2 glasses",
+          dareCond: "2.5 glasses"
+        },
+        vi: {
+          truth: "Ngay lúc này, nếu không cần giữ ý, bạn muốn đối phương dùng miệng hoặc tay làm gì cho bạn trong 5 phút?",
+          dare: "Luồn tay trực tiếp vào bên trong đồ lót của đối phương, giữ yên cảm nhận hơi ấm 15 giây rồi vuốt ve kích thích thêm 25 giây.",
+          truthCond: "2 ly",
+          dareCond: "2.5 ly"
+        },
+        t: 40
+      },
+      {
+        en: {
+          truth: "If you could pick just one move to drive your partner completely wild in bed tonight, what would it be?",
+          dare: "Pull down your partner's bottoms and tease them orally for 30 seconds—stopping right as they start getting into it.",
+          truthCond: "2 glasses",
+          dareCond: "2.5 glasses"
+        },
+        vi: {
+          truth: "Nếu chỉ được chọn đúng 1 hành động duy nhất để làm đối phương \"mất trí\" trên giường đêm nay, bạn sẽ làm gì?",
+          dare: "Cởi bỏ phần quần/váy dưới của đối phương và dùng miệng/lưỡi kích thích trong đúng 30 giây — sau đó dừng lại ngay khi họ bắt đầu cuốn theo.",
+          truthCond: "2 ly",
+          dareCond: "2.5 ly"
+        },
+        t: 30
+      },
+      {
+        en: {
+          truth: "On a scale of 1 to 10, how high is your desire right this second, and what's fueling it?",
+          dare: "Partner becomes 'Master' for the next 2 minutes; you must obey every consensual 18+ command.",
+          truthCond: "2 glasses",
+          dareCond: "2.5 glasses"
+        },
+        vi: {
+          truth: "Ngay lúc này, mức độ ham muốn của bạn trên thang điểm 10 đang là bao nhiêu và điều gì khiến nó tăng cao như vậy?",
+          dare: "Đối phương trở thành \"Chủ nhân\" trong 2 phút tiếp theo; bạn phải thực hiện mọi mệnh lệnh 18+ của họ (miễn là đồng thuận).",
+          truthCond: "2 ly",
+          dareCond: "2.5 ly"
+        },
+        t: 120
+      },
+      {
+        en: {
+          truth: "What is the opening scene for tonight's 'main event' that you're craving most in your head right now?",
+          dare: "Perform a 30-second sensual lap dance and body grind on your partner's lap to any song.",
+          truthCond: "2 glasses",
+          dareCond: "2 glasses"
+        },
+        vi: {
+          truth: "Kịch bản mở màn cho \"hiệp chính\" đêm nay mà bạn đang khao khát nhất trong đầu lúc này diễn ra như thế nào?",
+          dare: "Thực hiện màn lap dance (nhảy gợi cảm và cọ xát trên đùi đối phương) trong 30 giây theo một bản nhạc bất kỳ.",
+          truthCond: "2 ly",
+          dareCond: "2 ly"
+        },
+        t: 30
+      }
+    ];
+
+    const UI = {
+      en: {
+        titleHTML: "EXPLORE THE <span>UNIVERSE</span>",
+        back: "← Decks",
+        nameFull: "Full Deck",
+        name18: "Secret War Only",
+        sub18: "Click to explore",
+        nameDemo: "Demo",
+        passPlaceholder: "Enter password",
+        passWrong: "Incorrect password",
+        draw: "DRAW",
+        next: "DRAW NEXT",
+        truth: "TRUTH",
+        dare: "DARE",
+        timer: (s) => `${s}s`,
+        done: "Done",
+        endTitle: "Deck Complete",
+        endSub: "All cards drawn.",
+        endSpicyTitle: "have a good sex &lt;3",
+        endBtn: "SHUFFLE & RESTART"
+      },
+      vi: {
+        titleHTML: "KHÁM PHÁ BÍ ẨN <span>VŨ TRỤ</span>",
+        back: "← Bộ bài",
+        nameFull: "Bộ đầy đủ",
+        name18: "Đại Chiến 2027",
+        sub18: "Click to explore",
+        nameDemo: "Demo",
+        passPlaceholder: "Nhập mật khẩu",
+        passWrong: "Mật khẩu không đúng",
+        draw: "DRAW",
+        next: "RÚT TIẾP",
+        truth: "TRUTH",
+        dare: "DARE",
+        timer: (s) => `${s}s`,
+        done: "Hết giờ",
+        endTitle: "Hết bài",
+        endSub: "Đã rút toàn bộ lá bài.",
+        endSpicyTitle: "have a good sex &lt;3",
+        endBtn: "XÁO LẠI BÀI"
+      }
+    };
+
+    let lang = 'en';
+    let selectedDeck = null;
+    let isUnlocked = false;
+    let screen = 'start';
+    let queue = [];
+    let index = 0;
+
+    let timerId = null;
+    let timeLeft = 0;
+    let running = false;
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function beep() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.frequency.setValueAtTime(660, ctx.currentTime);
+        gain.gain.setValueAtTime(0.12, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.45);
+      } catch (e) {}
+    }
+
+    function requiresPassword(type) {
+      return type === 'full' || type === '18plus';
+    }
+
+    function selectDeck(type) {
+      selectedDeck = type;
+      document.getElementById('optFull').classList.toggle('selected', type === 'full');
+      document.getElementById('opt18').classList.toggle('selected', type === '18plus');
+      document.getElementById('optDemo').classList.toggle('selected', type === 'demo');
+
+      const passBox = document.getElementById('passBox');
+      const passInput = document.getElementById('passInput');
+      const passError = document.getElementById('passError');
+      passError.textContent = '';
+      passInput.classList.remove('error');
+
+      if (requiresPassword(type) && !isUnlocked) {
+        passBox.classList.add('visible');
+        setTimeout(() => passInput.focus(), 50);
+      } else {
+        passBox.classList.remove('visible');
+      }
+
+      document.getElementById('startDrawBtn').classList.remove('hidden');
+    }
+
+    function handleStartClick() {
+      if (!selectedDeck) return;
+
+      if (requiresPassword(selectedDeck) && !isUnlocked) {
+        const passInput = document.getElementById('passInput');
+        const passError = document.getElementById('passError');
+        if (passInput.value.trim() === PASSCODE) {
+          isUnlocked = true;
+          passInput.value = '';
+          passError.textContent = '';
+          document.getElementById('passBox').classList.remove('visible');
+          document.getElementById('lockFull').textContent = '';
+          document.getElementById('lock18').textContent = '';
+          startGame();
+        } else {
+          passError.textContent = UI[lang].passWrong;
+          passInput.classList.remove('error');
+          void passInput.offsetWidth;
+          passInput.classList.add('error');
+          passInput.focus();
+        }
+        return;
+      }
+
+      startGame();
+    }
+
+    function startGame() {
+      if (!selectedDeck) return;
+      stopTimer();
+      let source = DEMO_DECK;
+      if (selectedDeck === 'full') source = FULL_DECK;
+      else if (selectedDeck === '18plus') source = SPICY_18_DECK;
+
+      queue = shuffle(source);
+      index = 0;
+      screen = 'game';
+      initTimer();
+      render(true);
+    }
+
+    function goHome() {
+      stopTimer();
+      screen = 'start';
+      render(false);
+    }
+
+    function drawNext() {
+      stopTimer();
+      index++;
+      initTimer();
+      render(true);
+    }
+
+    function toggleLang() {
+      lang = lang === 'en' ? 'vi' : 'en';
+      render(false);
+    }
+
+    function initTimer() {
+      timeLeft = index < queue.length ? (queue[index].t || 0) : 0;
+      running = false;
+    }
+
+    function stopTimer() {
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+      }
+      running = false;
+    }
+
+    function toggleTimer() {
+      const card = queue[index];
+      if (!card || !card.t) return;
+
+      if (running) {
+        stopTimer();
+        renderCard(false);
+      } else {
+        if (timeLeft <= 0) timeLeft = card.t;
+        running = true;
+        renderCard(false);
+        timerId = setInterval(() => {
+          timeLeft--;
+          if (timeLeft <= 0) {
+            timeLeft = 0;
+            stopTimer();
+            beep();
+          }
+          renderCard(false);
+        }, 1000);
+      }
+    }
+
+    function renderCard(animate) {
+      const t = UI[lang];
+      const slot = document.getElementById('cardSlot');
+      const nextBtn = document.getElementById('nextBtn');
+
+      if (index >= queue.length) {
+        nextBtn.style.display = 'none';
+        const isSpicyEnd = selectedDeck === '18plus';
+        slot.innerHTML = `
+          <div class="card end-box ${animate ? 'fade-in' : ''}">
+            <h2 class="end-title ${isSpicyEnd ? 'spicy-end' : ''}">
+              ${isSpicyEnd ? t.endSpicyTitle : t.endTitle}
+            </h2>
+            ${isSpicyEnd ? '' : `<p class="end-sub">${t.endSub}</p>`}
+            <button class="btn-primary" style="margin-top:16px;" onclick="startGame()">${t.endBtn}</button>
+          </div>
+        `;
+        return;
+      }
+
+      nextBtn.style.display = 'block';
+      nextBtn.textContent = t.next;
+
+      const card = queue[index];
+      const c = card[lang];
+
+      let timerHTML = '';
+      if (card.t > 0) {
+        const label = timeLeft === 0 ? t.done : t.timer(timeLeft);
+        timerHTML = `
+          <div class="timer-row">
+            <button class="timer-pill ${running ? 'running' : ''}" onclick="toggleTimer()">
+              ⏱ ${label}
+            </button>
+          </div>
+        `;
+      }
+
+      slot.innerHTML = `
+        <article class="card ${animate ? 'fade-in' : ''}">
+          <div class="condition-header">
+            <span class="cond-truth">${t.truth}: ${c.truthCond}</span>
+            <span class="cond-dare">${t.dare}: ${c.dareCond}</span>
+          </div>
+
+          <div class="block">
+            <span class="label label-truth">${t.truth}</span>
+            <p class="text">${c.truth}</p>
+          </div>
+
+          <div class="hairline"></div>
+
+          <div class="block">
+            <span class="label label-dare">${t.dare}</span>
+            <p class="text">${c.dare}</p>
+            ${timerHTML}
+          </div>
+        </article>
+      `;
+    }
+
+    function render(animate) {
+      const t = UI[lang];
+      document.getElementById('mainTitle').innerHTML = t.titleHTML;
+      document.getElementById('backBtn').textContent = t.back;
+      document.getElementById('nameFull').textContent = t.nameFull;
+      document.getElementById('name18').textContent = t.name18;
+      document.getElementById('sub18').textContent = t.sub18;
+      document.getElementById('nameDemo').textContent = t.nameDemo;
+      document.getElementById('passInput').placeholder = t.passPlaceholder;
+      document.getElementById('startDrawBtn').textContent = t.draw;
+
+      const passError = document.getElementById('passError');
+      if (passError.textContent) {
+        passError.textContent = t.passWrong;
+      }
+
+      const startView = document.getElementById('startView');
+      const gameView = document.getElementById('gameView');
+      const backBtn = document.getElementById('backBtn');
+      const counter = document.getElementById('counterDisplay');
+
+      if (screen === 'start') {
+        startView.style.display = 'flex';
+        gameView.style.display = 'none';
+        backBtn.style.visibility = 'hidden';
+        counter.textContent = '';
+      } else {
+        startView.style.display = 'none';
+        gameView.style.display = 'flex';
+        backBtn.style.visibility = 'visible';
+        const current = Math.min(index + 1, queue.length);
+        counter.textContent = `${String(current).padStart(2, '0')} / ${queue.length}`;
+        renderCard(animate);
+      }
+    }
+
+    render(false);
+  </script>
+</body>
+</html>
